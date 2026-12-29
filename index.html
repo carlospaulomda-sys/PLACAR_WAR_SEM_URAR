@@ -62,7 +62,7 @@ function render(){
  const l=Object.entries(jog==="vazio"?{}:jog).sort((a,b)=>b[1].v-a[1].v||a[1].nome.localeCompare(b[1].nome));
  let pos=0,ant=null;
  l.forEach(([id,j],i)=>{
-  if(j.v!==ant){pos=i+1;ant=j.v}
+  if(j.v!==ant){pos++;ant=j.v}
   const d=el("section","p"+(pos===1&&j.v?" lider":""));d.style.setProperty("--c",cores[(+id.slice(1))%6]);
   const a=el("div","av",icones[(+id.slice(1))%icones.length]);
   const n=el("div");n.append(el("div","n",j.nome),el("div","pat",pos===1&&j.v?"👑 Imperador do mundo":j.v>=5?"General":j.v>=2?"Capitão":"Soldado"));
