@@ -21,7 +21,8 @@ iPhone (Safari): Compartilhar > Adicionar à Tela de Início.
 
 COMO FUNCIONA
 - Só quem tem a senha muda vitórias, adiciona ou apaga jogadores.
-- Qualquer pessoa com o link pode trocar as fotos.
+- Cada jogador troca a própria foto com senha de 4 números (inicial 1234,
+  troca obrigatória). Carlos pode zerar uma senha esquecida.
 - Sem internet aparece o último placar salvo. Para alterar offline, você precisa
   já ter entrado uma vez com internet. O envio acontece quando a conexão voltar,
   com o app aberto (se ele foi fechado, entre com a senha de novo).

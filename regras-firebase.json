@@ -4,9 +4,20 @@
       ".read": true,
       ".write": "auth != null && auth.token.email === 'carlos@placarwar.app'"
     },
+    "pins": {
+      "$id": {
+        ".write": "(auth != null && auth.token.email === 'carlos@placarwar.app') || (!data.exists() && newData.child('anterior').val() === '1234') || (data.exists() && newData.child('anterior').val() === data.child('pin').val())",
+        ".validate": "newData.child('pin').isString() && newData.child('pin').val().matches(/^[0-9]{4}$/) && newData.child('pin').val() !== '1234'"
+      }
+    },
     "fotos": {
-      ".read": true,
-      "$id": { ".write": true, ".validate": "newData.isString() && newData.val().length < 60000 && newData.val().beginsWith('data:image/')" }
+      "$id": {
+        "img": {
+          ".read": true
+        },
+        ".write": "newData.child('pin').val() === root.child('pins').child($id).child('pin').val()",
+        ".validate": "newData.child('img').isString() && newData.child('img').val().length < 60000 && newData.child('img').val().beginsWith('data:image/')"
+      }
     }
   }
 }
