@@ -20,11 +20,17 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:4px;padding:10p
 .adm button{flex:1;background:var(--tinta);color:var(--carta)}
 .adm .del{background:var(--sangue);flex:0 0 auto}
 .big{width:100%;margin-top:8px;background:var(--ouro);color:var(--tinta);font-weight:bold}
+.p{cursor:pointer}
+dialog{margin:auto;width:min(94vw,440px);max-height:85vh;background:var(--carta);color:var(--tinta);border:3px solid var(--ouro);border-radius:6px;padding:16px}dialog::backdrop{background:#000c}
+dialog h2{font-size:1.2rem;margin-bottom:8px}
+dialog button{display:block;width:100%;margin-top:8px;background:var(--tinta);color:var(--carta);text-align:left}
+.item{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #2a211755}.item b{font-size:1.2rem}
 </style></head><body>
 <h1>PLACAR WAR</h1><p id="st" role="status"></p>
-<main id="lista"></main>
+<p style="text-align:center;font-size:.8rem;margin-bottom:12px">Toque em um jogador para ver os objetivos</p><main id="lista"></main>
 <button class="big" id="lock"></button>
 <button class="big" id="add" hidden>Adicionar jogador</button>
+<dialog id="dlg"></dialog>
 <script src="config.js"></script>
 <script>
 const C=window.CONFIG||{},ON=!!(C.apiKey&&C.databaseURL),$=i=>document.getElementById(i);
@@ -32,6 +38,21 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const base={};["CARLOS","CHAPOLA","FERNANDA","JOÃO","JHENY","RAFA"].forEach((n,i)=>base["j"+i]={nome:n,v:0});
 let jog=load("jog",base),pend=load("pend",false),admin=false,pin="",token="",busy=false;
 const icones=["⚔️","🛡️","🎲","💣","🚩","🏰","🐎","🎯"];
+const conq="Conquistar na totalidade ",dest="Destruir totalmente os exércitos ";
+const objetivos=[conq+"a EUROPA, a OCEANIA e mais um terceiro",conq+"a ÁSIA e a AMÉRICA DO SUL",conq+"a EUROPA, a AMÉRICA DO SUL e mais um terceiro","Conquistar 18 TERRITÓRIOS e ocupar cada um com pelo menos dois exércitos",conq+"a ÁSIA e a ÁFRICA",conq+"a AMÉRICA DO NORTE e a ÁFRICA","Conquistar 24 TERRITÓRIOS à sua escolha",conq+"a AMÉRICA DO NORTE e a OCEANIA",...["AZUIS","AMARELOS","VERMELHOS","PRETOS","BRANCOS","VERDES"].map(c=>dest+c)];
+function abre(titulo){const d=$("dlg");d.replaceChildren(el("h2","",titulo));if(!d.open)d.showModal();d.scrollTop=0;return d}
+function botao(d,t,f){const b=el("button","",t);b.onclick=f;d.append(b)}
+function escolher(id){
+ const d=abre("Qual objetivo "+jog[id].nome+" cumpriu?");
+ objetivos.forEach((o,i)=>botao(d,o,()=>{d.close();const j=jog[id];if(!j)return;j.h=[...(j.h||[]),i];j.v++;muda()}));
+ botao(d,"Cancelar",()=>d.close())}
+function historico(j){
+ const d=abre("Objetivos de "+j.nome),h=j.h||[],n={};h.forEach(i=>n[i]=(n[i]||0)+1);
+ const linha=(t,q)=>{const x=el("div","item");x.append(el("span","",t),el("b","",q));d.append(x)};
+ Object.keys(n).forEach(i=>linha(objetivos[i],n[i]));
+ if(j.v>h.length)linha("Vitórias sem objetivo registrado",j.v-h.length);
+ if(!j.v)d.append(el("p","","Ainda não conquistou nenhum objetivo."));
+ botao(d,"Fechar",()=>d.close())}
 const cores=["#9b2d23","#1f4e8c","#2f6b3a","#1b1b1b","#c99a12","#6b3a7a"];
 const hash=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("war:"+s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 const url=p=>C.databaseURL.replace(/\/$/,"")+"/"+p+".json";
@@ -68,8 +89,9 @@ function render(){
   const n=el("div");n.append(el("div","n",j.nome),el("div","pat",pos===1&&j.v?"👑 Imperador do mundo":j.v>=5?"General":j.v>=2?"Capitão":"Soldado"));
   d.append(el("div","pos",pos+"º"),a,n,el("div","v",j.v));
   if(admin){const g=el("div","adm"),b=(t,f,c)=>{const x=el("button",c,t);x.onclick=f;g.append(x)};
-   b("+1 vitória",()=>{j.v++;muda()});b("−1",()=>{if(j.v){j.v--;muda()}});
+   b("+1 vitória",()=>escolher(id));b("−1",()=>{if(j.v){if(j.h&&j.h.length)j.h.pop();j.v--;muda()}});
    b("Apagar",async()=>{const s=prompt("Senha para apagar "+j.nome+":");if(!s)return;if(!await confere(s))return alert("Senha incorreta. Nada foi apagado.");delete jog[id];muda()},"del");d.append(g)}
+  d.onclick=e=>{if(!e.target.closest("button"))historico(j)};d.tabIndex=0;d.onkeydown=e=>{if(e.key==="Enter"&&e.target===d)historico(j)};
   L.append(d)});
  $("lock").textContent=admin?"Bloquear placar":"Entrar como Carlos";$("add").hidden=!admin}
 $("lock").onclick=async()=>{
