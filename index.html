@@ -11,7 +11,7 @@ h1{font:900 2.6rem/1 "Arial Narrow",Impact,sans-serif;letter-spacing:.04em;text-
 .p{display:grid;grid-template-columns:28px 60px 1fr auto;gap:10px;align-items:center;background:var(--carta);color:var(--tinta);padding:10px;margin-bottom:10px;border-left:10px solid var(--c);box-shadow:inset 0 0 26px #8a6a2e66;border-radius:3px}
 .p.lider{outline:3px solid var(--ouro);outline-offset:2px}
 .pos{font-weight:bold;font-size:1.3rem;text-align:center}
-.av{width:60px;height:60px;border-radius:50%;border:3px solid var(--c);background:var(--tinta);color:var(--carta);font-size:1.6rem;overflow:hidden;padding:0}
+.av{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;border:3px solid var(--c);background:var(--tinta);color:var(--carta);font-size:1.6rem;overflow:hidden;padding:0}
 .av img{width:100%;height:100%;object-fit:cover}
 .n{font-weight:bold;font-size:1.15rem;overflow-wrap:anywhere}.pat{font-size:.8rem}
 .v{font:900 2.3rem "Arial Narrow",Impact,sans-serif;text-align:center;min-width:44px}
@@ -20,20 +20,18 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:4px;padding:10p
 .adm button{flex:1;background:var(--tinta);color:var(--carta)}
 .adm .del{background:var(--sangue);flex:0 0 auto}
 .big{width:100%;margin-top:8px;background:var(--ouro);color:var(--tinta);font-weight:bold}
-dialog{margin:auto;width:min(92vw,360px);background:var(--carta);color:var(--tinta);border:0;border-radius:6px;padding:18px}dialog::backdrop{background:#000b}dialog input{width:100%;font-size:1.6rem;text-align:center;margin-top:10px;padding:8px}dialog button{width:100%;margin-top:10px;background:var(--tinta);color:var(--carta)}
 </style></head><body>
 <h1>PLACAR WAR</h1><p id="st" role="status"></p>
 <main id="lista"></main>
 <button class="big" id="lock"></button>
 <button class="big" id="add" hidden>Adicionar jogador</button>
-<dialog id="dlg"><p id="msg"></p><input id="s1" type="password" inputmode="numeric" maxlength="4"><input id="s2" type="password" inputmode="numeric" maxlength="4" placeholder="Repita"><button id="ok"></button><button id="no">Cancelar</button></dialog>
-<input type="file" id="file" accept="image/*" hidden>
 <script src="config.js"></script>
 <script>
 const C=window.CONFIG||{},ON=!!(C.apiKey&&C.databaseURL),$=i=>document.getElementById(i);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const base={};["CARLOS","CHAPOLA","FERNANDA","JOÃO","JHENY","RAFA"].forEach((n,i)=>base["j"+i]={nome:n,v:0});
-let jog=load("jog",base),fotos=load("fotos",{}),pend=load("pend",false),admin=false,pin="",token="",alvo="",busy=false;
+let jog=load("jog",base),pend=load("pend",false),admin=false,pin="",token="",busy=false;
+const icones=["⚔️","🛡️","🎲","💣","🚩","🏰","🐎","🎯"];
 const cores=["#9b2d23","#1f4e8c","#2f6b3a","#1b1b1b","#c99a12","#6b3a7a"];
 const hash=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("war:"+s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 const url=p=>C.databaseURL.replace(/\/$/,"")+"/"+p+".json";
@@ -52,8 +50,6 @@ async function sync(){
  try{
   if(pend&&pin){if(await login(pin)){const env=JSON.stringify(jog);const r=await fetch(url("placar")+"?auth="+token,{method:"PUT",body:env});if(r.ok&&env===JSON.stringify(jog)){pend=false;save("pend",false)}}}
   if(!pend){const r=await fetch(url("placar"),{cache:"no-store"});if(r.ok){const d=await r.json();if(d&&!pend){jog=d==="vazio"?{}:d;save("jog",jog)}}}
-  for(const id in (jog==="vazio"?{}:jog)){const f=await fetch(url("fotos/"+id+"/img"),{cache:"no-store"});if(f.ok){const v=await f.json();if(v)fotos[id]=v;else delete fotos[id]}}
-  save("fotos",fotos);
   busy=false;status();render()
  }catch{busy=false;status("Não foi possível sincronizar. Tentando de novo")}
 }
@@ -68,15 +64,11 @@ function render(){
  l.forEach(([id,j],i)=>{
   if(j.v!==ant){pos=i+1;ant=j.v}
   const d=el("section","p"+(pos===1&&j.v?" lider":""));d.style.setProperty("--c",cores[(+id.slice(1))%6]);
-  const a=el("button","av");a.setAttribute("aria-label","Trocar foto de "+j.nome);
-  if(/^data:image\//.test(fotos[id])){const m=el("img");m.src=fotos[id];m.alt="";a.append(m)}else a.textContent="📷";
-  a.onclick=()=>abreFoto(id,j.nome);
+  const a=el("div","av",icones[(+id.slice(1))%icones.length]);
   const n=el("div");n.append(el("div","n",j.nome),el("div","pat",pos===1&&j.v?"👑 Imperador do mundo":j.v>=5?"General":j.v>=2?"Capitão":"Soldado"));
   d.append(el("div","pos",pos+"º"),a,n,el("div","v",j.v));
   if(admin){const g=el("div","adm"),b=(t,f,c)=>{const x=el("button",c,t);x.onclick=f;g.append(x)};
    b("+1 vitória",()=>{j.v++;muda()});b("−1",()=>{if(j.v){j.v--;muda()}});
-   if(ON)b("Zerar senha",async()=>{if(!confirm("Voltar a senha da foto de "+j.nome+" para 1234?"))return;
-    try{const ok=await login(pin)&&(await fetch(url("pins/"+id)+"?auth="+token,{method:"DELETE"})).ok;alert(ok?"Senha voltou para 1234.":"Não foi possível zerar.")}catch{alert("Sem conexão.")}});
    b("Apagar",async()=>{const s=prompt("Senha para apagar "+j.nome+":");if(!s)return;if(!await confere(s))return alert("Senha incorreta. Nada foi apagado.");delete jog[id];muda()},"del");d.append(g)}
   L.append(d)});
  $("lock").textContent=admin?"Bloquear placar":"Entrar como Carlos";$("add").hidden=!admin}
@@ -87,35 +79,9 @@ $("lock").onclick=async()=>{
  pin=s;admin=true;render();sync()};
 $("add").onclick=()=>{const n=(prompt("Nome do jogador:")||"").trim().slice(0,20).toUpperCase();if(!n)return;
  jog["j"+Date.now()]={nome:n,v:0};muda()};
-let senha="";
-const put=async(p,d)=>(await fetch(url(p),{method:"PUT",body:JSON.stringify(d)})).ok;
-function tela(msg,botao,campos,acao){
- $("msg").textContent=msg;$("ok").textContent=botao;$("s1").value=$("s2").value="";
- $("s1").hidden=campos<1;$("s2").hidden=campos<2;
- $("ok").onclick=async()=>{$("ok").disabled=true;try{await acao($("s1").value,$("s2").value)}catch{$("msg").textContent="Sem conexão. Tente de novo."}$("ok").disabled=false};
- if(!$("dlg").open)$("dlg").showModal()}
-$("no").onclick=()=>$("dlg").close();
-const escolher=()=>tela("Senha confirmada. Escolha a sua foto.","Escolher foto",0,()=>$("file").click());
-function abreFoto(id,nome){
- if(!ON||!navigator.onLine)return alert("Para trocar a foto é preciso internet e o Firebase configurado.");
- alvo=id;
- tela(nome+", digite sua senha de 4 números. No primeiro acesso, use 1234.","Entrar",1,async v=>{
-  if(!/^\d{4}$/.test(v))return $("msg").textContent="A senha tem 4 números.";
-  if(v==="1234")return tela("Você precisa trocar a senha 1234. Crie uma de 4 números e NÃO ESQUEÇA.","Salvar senha",2,async(n,r)=>{
-   if(!/^\d{4}$/.test(n)||n==="1234"||n!==r)return $("msg").textContent="Use 4 números, diferentes de 1234, iguais nos dois campos. Não esqueça a senha.";
-   if(!await put("pins/"+id,{pin:n,anterior:"1234"}))return $("msg").textContent="A senha 1234 já foi trocada. Cancele e use a nova, ou peça ao Carlos para zerar.";
-   senha=n;escolher()});
-  if(!await put("pins/"+id,{pin:v,anterior:v}))return $("msg").textContent="Senha incorreta. Se esqueceu, peça ao Carlos para zerar.";
-  senha=v;escolher()})}
-$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
- try{const b=await createImageBitmap(f),c=el("canvas");c.width=c.height=160;const m=Math.min(b.width,b.height);
- c.getContext("2d").drawImage(b,(b.width-m)/2,(b.height-m)/2,m,m,0,0,160,160);
- const img=c.toDataURL("image/jpeg",.8);
- if(!await put("fotos/"+alvo,{img,pin:senha}))return alert("A foto não foi salva. Tente de novo.");
- fotos[alvo]=img;save("fotos",fotos);$("dlg").close();render()}
- catch{alert("Não consegui enviar essa imagem. Confira a internet ou use JPG ou PNG.")}};
 addEventListener("online",sync);addEventListener("offline",()=>status());
 setInterval(()=>{if(!document.hidden)sync()},8000);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 render();status();sync();
+if(ON){const es=new EventSource(url("placar"));es.addEventListener("put",()=>{sync();setTimeout(sync,1000)})}
 </script></body></html>
