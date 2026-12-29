@@ -1,0 +1,28 @@
+PLACAR WAR - COMO COLOCAR NO AR (melhor fazer no computador)
+
+A) Para todos verem o mesmo placar (Firebase, plano gratuito)
+1. Entre em console.firebase.google.com e crie um projeto.
+2. Authentication > Começar > ative "E-mail/senha".
+   Em Users > Adicionar usuário: e-mail carlos@placarwar.app e, como senha,
+   a sua senha numérica de 6 dígitos.
+3. Realtime Database > Criar banco de dados (modo bloqueado).
+   Na aba Regras, apague tudo, cole o conteúdo de regras-firebase.json e publique.
+4. Copie a URL do banco (https://....firebaseio.com ou ...firebasedatabase.app).
+5. Em Configurações do projeto, copie a "Chave de API da Web".
+6. Abra config.js no bloco de notas e cole a chave e a URL entre as aspas.
+
+B) Publicar
+7. Entre em app.netlify.com/drop, arraste a pasta inteira e crie a conta
+   gratuita para o site não expirar. Mande o link para o grupo.
+
+C) Instalar no celular
+Android (Chrome): menu ⋮ > Instalar app (ou Adicionar à tela inicial).
+iPhone (Safari): Compartilhar > Adicionar à Tela de Início.
+
+COMO FUNCIONA
+- Só quem tem a senha muda vitórias, adiciona ou apaga jogadores.
+- Qualquer pessoa com o link pode trocar as fotos.
+- Sem internet aparece o último placar salvo. Para alterar offline, você precisa
+  já ter entrado uma vez com internet. O envio acontece quando a conexão voltar,
+  com o app aberto (se ele foi fechado, entre com a senha de novo).
+- Edite o placar em um só celular por vez.
